@@ -1,0 +1,3307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NUMB EDITOR — Photographer &amp; After Effects</title>
+  <meta name="description" content="NUMB EDITOR — Photographer and After Effects portfolio featuring vertical reels, visual direction, and color grading." />
+
+  <!-- Typography: Syne Display, Inter UI, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS — Obsidian Luxury Glassmorphism & Pale Champagne Ivory
+    ========================================================================= */
+    :root {
+      --bg-obsidian: #050507;
+      --bg-deep: #07070b;
+      --bg-elevated: #09090d;
+
+      /* Ultra-subtle pale-champagne / ivory-white frosted glass tint */
+      --ivory: #f0ebe0;
+      --ivory-soft: #f7f4ec;
+      --ivory-border: rgba(247, 244, 236, 0.24);
+      --ivory-glow: rgba(240, 235, 224, 0.08);
+      --slate-glow: rgba(118, 142, 190, 0.11);
+
+      /* Glass surfaces — used ONLY on chrome, never over playing <video> */
+      --glass-surface: linear-gradient(155deg, rgba(255, 255, 255, 0.056) 0%, rgba(255, 255, 255, 0.016) 54%, rgba(8, 9, 14, 0.62) 100%);
+      --border-top: rgba(255, 255, 255, 0.14);
+      --border-side: rgba(255, 255, 255, 0.075);
+      --border-bottom: rgba(255, 255, 255, 0.04);
+      --inner-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --shadow-deep: 0 28px 68px -24px rgba(0, 0, 0, 0.94), 0 12px 28px -12px rgba(0, 0, 0, 0.72);
+
+      --text-primary: #f3f4f6;
+      --text-secondary: rgba(243, 244, 246, 0.66);
+      --text-muted: rgba(243, 244, 246, 0.42);
+
+      --font-display: 'Syne', system-ui, sans-serif;
+      --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --container-max: 1380px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: clip;
+    }
+
+    body {
+      background: linear-gradient(180deg, var(--bg-obsidian) 0%, var(--bg-deep) 52%, var(--bg-elevated) 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: clip;
+      line-height: 1.5;
+      position: relative;
+    }
+
+    img, svg, canvas, video {
+      display: block;
+      max-width: 100%;
+    }
+
+    button, a, input {
+      color: inherit;
+      font: inherit;
+    }
+
+    a { text-decoration: none; }
+    button { background: none; border: none; cursor: pointer; }
+
+    :focus-visible {
+      outline: 2px solid var(--ivory);
+      outline-offset: 3px;
+    }
+
+    ::selection {
+      background: rgba(240, 235, 224, 0.24);
+      color: #fff;
+    }
+
+    /* =========================================================================
+       AMBIENT VOLUMETRIC BACKGROUND & BOKEH CANVAS
+       Pauses cleanly when body.is-video-playing or body.is-scrolling is active
+    ========================================================================= */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: linear-gradient(180deg, #050507 0%, #07080d 55%, #050507 100%);
+    }
+
+    .ambient-halo {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .halo-ivory {
+      width: 66vw;
+      height: 66vw;
+      top: -20vw;
+      right: -12vw;
+      background: radial-gradient(circle, var(--ivory-glow) 0%, rgba(240, 235, 224, 0.022) 42%, transparent 70%);
+      animation: haloFloatA 26s ease-in-out infinite alternate;
+    }
+
+    .halo-slate {
+      width: 62vw;
+      height: 62vw;
+      bottom: -18vw;
+      left: -14vw;
+      background: radial-gradient(circle, var(--slate-glow) 0%, rgba(118, 142, 190, 0.028) 44%, transparent 70%);
+      animation: haloFloatB 30s ease-in-out infinite alternate;
+    }
+
+    @keyframes haloFloatA {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-4vw, 4vh, 0) scale(1.06); }
+    }
+
+    @keyframes haloFloatB {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(4vw, -3vh, 0) scale(1.05); }
+    }
+
+    .horizon-hairline {
+      position: absolute;
+      left: -8%;
+      right: -8%;
+      top: 47%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(152, 174, 212, 0.14) 28%, rgba(247, 244, 236, 0.22) 50%, rgba(152, 174, 212, 0.14) 72%, transparent 100%);
+      opacity: 0.44;
+    }
+
+    #bokehCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.58;
+    }
+
+    .vignette-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(ellipse 84% 78% at 50% 48%, transparent 44%, rgba(3, 3, 5, 0.8) 100%);
+    }
+
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+      transition: opacity 0.25s ease;
+    }
+
+    body.is-video-playing .ambient-halo,
+    body.is-scrolling .ambient-halo {
+      animation-play-state: paused !important;
+    }
+    body.is-video-playing .film-grain {
+      opacity: 0;
+    }
+
+    /* Scroll Progress Bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 1.5px;
+      z-index: 130;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .scroll-progress-bar {
+      width: 100%;
+      height: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, rgba(164, 184, 218, 0.45) 0%, rgba(247, 244, 236, 0.92) 60%, #fff 100%);
+      will-change: transform;
+    }
+
+    /* =========================================================================
+       FIXED FLOATING FROSTED GLASS HEADER
+    ========================================================================= */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 95;
+      padding: 18px 24px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      transition: padding 0.35s var(--ease-out);
+    }
+
+    .site-header.scrolled {
+      padding: 10px 20px;
+    }
+
+    .nav-shell {
+      pointer-events: auto;
+      width: 100%;
+      max-width: var(--container-max);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 10px 22px;
+      border-radius: var(--radius-pill);
+      background: rgba(8, 9, 13, 0.62);
+      backdrop-filter: blur(16px) saturate(130%);
+      -webkit-backdrop-filter: blur(16px) saturate(130%);
+      border-top: 1px solid var(--border-top);
+      border-left: 1px solid var(--border-side);
+      border-right: 1px solid var(--border-side);
+      border-bottom: 1px solid var(--border-bottom);
+      box-shadow: var(--inner-sheen), 0 14px 34px -18px rgba(0, 0, 0, 0.88);
+      transition: padding 0.35s var(--ease-out), background 0.35s ease;
+    }
+
+    .site-header.scrolled .nav-shell {
+      padding: 8px 18px;
+      background: rgba(6, 7, 10, 0.86);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: var(--ivory-soft);
+    }
+
+    .brand-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ivory);
+      box-shadow: 0 0 10px rgba(247, 244, 236, 0.52);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      list-style: none;
+    }
+
+    .nav-link {
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+      border-radius: var(--radius-pill);
+      transition: color 0.25s ease, background 0.25s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .mobile-toggle {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.045);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(5, 5, 7, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 26px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.32s var(--ease-out);
+    }
+
+    .mobile-drawer.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .mobile-drawer a {
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .mobile-drawer a:hover { color: var(--ivory); }
+
+    .mobile-close {
+      position: absolute;
+      top: 22px;
+      right: 24px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: grid;
+      place-items: center;
+    }
+
+    @media (max-width: 780px) {
+      .nav-links { display: none; }
+      .mobile-toggle { display: flex; }
+      .site-header { padding: 12px 14px; }
+      .nav-shell { padding: 10px 16px; }
+    }
+
+    /* =========================================================================
+       SHARED LAYOUT & GLASS CHROME
+    ========================================================================= */
+    main { position: relative; z-index: 4; }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: 28px;
+    }
+
+    @media (max-width: 640px) {
+      .container { padding-inline: 16px; }
+    }
+
+    section {
+      position: relative;
+      padding-block: clamp(72px, 9vw, 124px);
+    }
+
+    .glass-surface {
+      background: var(--glass-surface);
+      border-top: 1px solid var(--border-top);
+      border-left: 1px solid var(--border-side);
+      border-right: 1px solid var(--border-side);
+      border-bottom: 1px solid var(--border-bottom);
+      box-shadow: var(--inner-sheen), var(--shadow-deep);
+      border-radius: var(--radius-lg);
+    }
+
+    .btn-glass-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 28px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(155deg, rgba(247, 244, 236, 0.16) 0%, rgba(255, 255, 255, 0.08) 100%);
+      border-top: 1px solid rgba(255, 253, 246, 0.34);
+      border-left: 1px solid rgba(255, 255, 255, 0.15);
+      border-right: 1px solid rgba(255, 255, 255, 0.13);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 254, 250, 0.24), 0 14px 36px -14px rgba(0, 0, 0, 0.85);
+      color: var(--ivory-soft);
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      transition: transform 0.28s var(--ease-out), background 0.28s ease, border-color 0.28s ease;
+    }
+
+    .btn-glass-primary:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(155deg, rgba(247, 244, 236, 0.22) 0%, rgba(255, 255, 255, 0.13) 100%);
+      border-color: rgba(255, 253, 246, 0.48);
+    }
+
+    .btn-glass-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 28px;
+      border-radius: var(--radius-pill);
+      background: rgba(8, 9, 13, 0.54);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      transition: transform 0.28s var(--ease-out), background 0.28s ease, border-color 0.28s ease;
+    }
+
+    .btn-glass-outline:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.075);
+      border-color: var(--ivory-border);
+    }
+
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: clamp(28px, 4.2vw, 46px);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(240, 235, 224, 0.78);
+    }
+
+    .eyebrow::before {
+      content: '';
+      width: 22px;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(240, 235, 224, 0.68), rgba(152, 174, 212, 0.42));
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4.2vw, 3.4rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+    }
+
+    .section-lead {
+      max-width: 58ch;
+      font-size: 15.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0);
+      transition: opacity 0.75s var(--ease-out), transform 0.75s var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .reveal.in-view {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* =========================================================================
+       HERO — FROSTED PALE-CHAMPAGNE WORDMARK + 3D CURVED ARC OF 8 CLEAN REELS
+    ========================================================================= */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 104px 20px 72px;
+      overflow: hidden;
+    }
+
+    .hero-3d-viewport {
+      position: absolute;
+      inset: 0;
+      perspective: 1700px;
+      perspective-origin: 50% 48%;
+      display: grid;
+      place-items: center;
+      z-index: 1;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .hero-3d-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      will-change: transform;
+      display: grid;
+      place-items: center;
+    }
+
+    .reel-card-3d {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: clamp(142px, 14.2vw, 224px);
+      aspect-ratio: 9 / 16;
+      border-radius: 18px;
+      overflow: hidden;
+      pointer-events: auto;
+      cursor: default;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      contain: layout paint style;
+      background: #07080c;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 30px 68px -20px rgba(0, 0, 0, 0.94);
+      transition: border-color 0.3s ease;
+    }
+
+    .reel-card-3d:hover {
+      border-color: rgba(255, 255, 255, 0.82);
+    }
+
+    .reel-card-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .reel-card-media video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Animated dark cinema fallback surface (zero text/poster dependencies) */
+    .cinema-demo {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--demo-bg, #07080c);
+    }
+
+    .cinema-demo::before {
+      content: '';
+      position: absolute;
+      inset: -30%;
+      background: radial-gradient(ellipse 56% 42% at 32% 38%, var(--demo-a, rgba(240,235,224,0.18)), transparent 65%),
+                  radial-gradient(ellipse 52% 46% at 72% 68%, var(--demo-b, rgba(118,142,190,0.2)), transparent 68%);
+      animation: cinemaDrift var(--demo-dur, 14s) ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    .cinema-demo::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, transparent 34%, rgba(255, 255, 255, 0.06) 50%, transparent 66%);
+      transform: translateX(-100%);
+      animation: shaftSweep var(--demo-sweep, 9s) ease-in-out infinite;
+    }
+
+    body.is-video-playing .cinema-demo::before,
+    body.is-video-playing .cinema-demo::after,
+    body.is-scrolling .cinema-demo::before,
+    body.is-scrolling .cinema-demo::after {
+      animation-play-state: paused !important;
+    }
+
+    @keyframes cinemaDrift {
+      0% { transform: translate3d(-4%, -3%, 0) scale(1); }
+      100% { transform: translate3d(4%, 4%, 0) scale(1.1); }
+    }
+
+    @keyframes shaftSweep {
+      0%, 60% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .reel-depth-shade {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(5, 5, 7, 0.14) 0%, transparent 45%, rgba(5, 5, 7, 0.52) 100%);
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(ellipse 52% 42% at 50% 48%, rgba(5, 5, 7, 0.68) 0%, rgba(5, 5, 7, 0.28) 56%, transparent 84%);
+    }
+
+    .hero-foreground {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+      pointer-events: none;
+      will-change: transform, opacity;
+      max-width: 1160px;
+    }
+
+    .hero-foreground a,
+    .hero-foreground button,
+    .hero-title-wrap {
+      pointer-events: auto;
+    }
+
+    .hero-title-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    /* Hero typography — bold, wide, dramatic frosted pale-champagne glass */
+    .hero-title {
+      position: relative;
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      max-width: min(94vw, 1180px);
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 5.2vw, 4.4rem);
+      font-weight: 800;
+      line-height: 0.94;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      user-select: none;
+      white-space: nowrap;
+      transform: scaleY(1.35);
+      transform-origin: center center;
+      will-change: transform, opacity, letter-spacing;
+      filter: drop-shadow(0 18px 38px rgba(0, 0, 0, 0.78));
+    }
+
+    .hero-title .char {
+      display: inline-block;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+      background: linear-gradient(
+        180deg,
+        rgba(255, 254, 251, 0.94) 0%,
+        rgba(247, 244, 236, 0.72) 54%,
+        rgba(224, 218, 202, 0.22) 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255, 253, 246, 0.28);
+    }
+
+    .hero-title .char.space {
+      width: 0.28em;
+      background: none;
+      -webkit-text-stroke: 0 transparent;
+    }
+
+    @media (max-width: 640px) {
+      .hero-title {
+        font-size: clamp(1.35rem, 6.2vw, 2.4rem);
+      }
+    }
+
+    @media (max-width: 420px) {
+      .hero-title {
+        flex-wrap: wrap;
+        white-space: normal;
+        line-height: 0.98;
+      }
+    }
+
+    .hero-role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 22px;
+      border-radius: var(--radius-pill);
+      background: rgba(8, 9, 13, 0.56);
+      border-top: 1px solid rgba(255, 253, 246, 0.22);
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: rgba(243, 244, 246, 0.94);
+      box-shadow: inset 0 1px 0 rgba(255, 254, 250, 0.14), 0 14px 34px -16px rgba(0, 0, 0, 0.88);
+    }
+
+    .role-sep {
+      color: var(--ivory);
+      font-size: 11px;
+      opacity: 0.78;
+    }
+
+    .hero-subtitle {
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--text-secondary);
+      max-width: 48ch;
+      letter-spacing: 0.015em;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    .hero-scroll-cue {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 36px;
+      background: linear-gradient(180deg, rgba(247, 244, 236, 0.34), transparent);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scroll-line::after {
+      content: '';
+      position: absolute;
+      top: -60%;
+      left: 0;
+      width: 100%;
+      height: 55%;
+      background: var(--ivory-soft);
+      animation: lineDrop 2.2s ease-in-out infinite;
+    }
+
+    @keyframes lineDrop {
+      0% { transform: translateY(0); opacity: 0; }
+      40% { opacity: 1; }
+      100% { transform: translateY(280%); opacity: 0; }
+    }
+
+    /* =========================================================================
+       SCROLL-LINKED KINETIC MARQUEE
+    ========================================================================= */
+    .marquee-band {
+      padding-block: 22px;
+      overflow: hidden;
+      border-block: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.012);
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 38px;
+      will-change: transform;
+      align-items: center;
+    }
+
+    .marquee-item {
+      font-family: var(--font-display);
+      font-size: clamp(14px, 1.75vw, 18.5px);
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: rgba(243, 244, 246, 0.42);
+      display: inline-flex;
+      align-items: center;
+      gap: 38px;
+    }
+
+    .marquee-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--ivory);
+      opacity: 0.56;
+    }
+
+    /* =========================================================================
+       SELECTED WORK — JUSTIFIED ROWS ON DESKTOP, SWIPE TRACK ON MOBILE
+    ========================================================================= */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .filter-tabs {
+      position: relative;
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 5px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .filter-indicator {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      height: calc(100% - 10px);
+      border-radius: var(--radius-pill);
+      background: linear-gradient(145deg, rgba(247, 244, 236, 0.94), rgba(232, 228, 214, 0.92));
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      transition: transform 0.4s var(--ease-out), width 0.4s var(--ease-out);
+      will-change: transform, width;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .filter-tab {
+      position: relative;
+      z-index: 1;
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color 0.28s ease;
+    }
+
+    .filter-tab:hover { color: var(--text-primary); }
+    .filter-tab.active { color: #090a0d; }
+
+    .justified-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .justified-row {
+      display: flex;
+      gap: 18px;
+      width: 100%;
+    }
+
+    .archive-card-slot {
+      flex: 0 0 auto;
+      will-change: transform;
+    }
+
+    @media (max-width: 780px) {
+      .justified-grid {
+        display: flex;
+        flex-direction: row;
+        gap: 14px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pinch-zoom;
+        overscroll-behavior-x: contain;
+        padding-bottom: 10px;
+        scrollbar-width: none;
+      }
+
+      .justified-grid::-webkit-scrollbar {
+        display: none;
+      }
+
+      .justified-row {
+        display: contents;
+      }
+
+      .archive-card-slot {
+        flex: 0 0 auto;
+        width: clamp(230px, 72vw, 310px) !important;
+        height: auto !important;
+        aspect-ratio: 9 / 16;
+        scroll-snap-align: start;
+      }
+    }
+
+    .archive-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #08090e;
+      border-top: 1px solid var(--border-top);
+      border-left: 1px solid var(--border-side);
+      border-right: 1px solid var(--border-side);
+      border-bottom: 1px solid var(--border-bottom);
+      box-shadow: var(--inner-sheen), 0 20px 46px -20px rgba(0, 0, 0, 0.9);
+      cursor: pointer;
+      opacity: 0;
+      transform: translate3d(0, 24px, 0) scale(0.95);
+      transition: opacity 0.54s var(--ease-out), transform 0.54s var(--ease-out), border-color 0.3s ease;
+      will-change: transform, opacity;
+    }
+
+    .archive-card.entered {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .archive-card.exiting {
+      opacity: 0 !important;
+      transform: translate3d(0, 12px, 0) scale(0.9) !important;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .archive-card:hover {
+      border-color: var(--ivory-border);
+    }
+
+    .archive-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #06070b;
+    }
+
+    .archive-media video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: translateZ(0);
+      pointer-events: none;
+    }
+
+    .archive-scrim {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(5, 5, 7, 0.42) 0%, transparent 36%, rgba(5, 5, 7, 0.9) 100%);
+    }
+
+    .archive-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .chip-role {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(5, 5, 7, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-primary);
+    }
+
+    .archive-bottom {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 13px;
+      z-index: 4;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .archive-title {
+      font-size: 16.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .archive-meta {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    /* =========================================================================
+       COLOR LAB — STRICTLY BEFORE / COMPARE / AFTER
+       Zero backdrop-filter over moving video pixels
+    ========================================================================= */
+    .color-lab-card {
+      padding: clamp(22px, 3.4vw, 40px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .segmented-control {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(88px, 118px));
+      padding: 5px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+
+    .seg-indicator {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      height: calc(100% - 10px);
+      border-radius: var(--radius-pill);
+      background: linear-gradient(155deg, rgba(247, 244, 236, 0.18), rgba(255, 255, 255, 0.08));
+      border: 1px solid rgba(247, 244, 236, 0.36);
+      transition: transform 0.38s var(--ease-out), width 0.38s var(--ease-out);
+      will-change: transform, width;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      padding: 10px 12px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      transition: color 0.28s ease;
+    }
+
+    .seg-btn:hover { color: #fff; }
+    .seg-btn.active { color: var(--ivory-soft); }
+
+    .ba-stage-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .ba-stage {
+      position: relative;
+      height: min(580px, 68svh);
+      width: auto;
+      max-width: 100%;
+      aspect-ratio: 9 / 16;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #060609;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 32px 72px -20px rgba(0, 0, 0, 0.94);
+      user-select: none;
+      touch-action: pan-y;
+      cursor: ew-resize;
+      --split: 50%;
+    }
+
+    .ba-stage.wide-stage {
+      height: auto;
+      width: min(920px, 100%);
+    }
+
+    .ba-stage.mode-static { cursor: default; }
+
+    .ba-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .ba-layer canvas,
+    .ba-layer video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: translateZ(0);
+      pointer-events: none;
+    }
+
+    .ba-after-layer { z-index: 1; }
+
+    .ba-before-layer {
+      z-index: 2;
+      clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0);
+      will-change: clip-path;
+    }
+
+    .ba-stage.animate-split .ba-before-layer {
+      transition: clip-path 0.52s var(--ease-out);
+    }
+
+    .ba-stage.animate-split .ba-handle {
+      transition: left 0.52s var(--ease-out), opacity 0.28s ease;
+    }
+
+    .ba-label {
+      position: absolute;
+      top: 14px;
+      z-index: 4;
+      pointer-events: none;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: rgba(5, 5, 7, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: opacity 0.28s ease;
+    }
+
+    .ba-label.left { left: 14px; color: var(--text-secondary); }
+    .ba-label.right { right: 14px; color: var(--ivory-soft); border-color: var(--ivory-border); }
+
+    .ba-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--split, 50%);
+      width: 2px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, rgba(247, 244, 236, 0.45), #fff 50%, rgba(247, 244, 236, 0.45));
+      z-index: 5;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .ba-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(10, 11, 15, 0.92);
+      border: 1.5px solid rgba(247, 244, 236, 0.72);
+      display: grid;
+      place-items: center;
+      color: var(--ivory-soft);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
+    }
+
+    .ba-stage.mode-static .ba-handle { opacity: 0; }
+
+    .ba-spinner {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: none;
+      place-items: center;
+      background: rgba(5, 5, 7, 0.42);
+      pointer-events: none;
+    }
+    .ba-spinner.visible { display: grid; }
+    .ba-spinner-ring {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid rgba(247, 244, 236, 0.2);
+      border-top-color: var(--ivory-soft);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .lab-dock {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .transport-card {
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: rgba(5, 5, 7, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .transport-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .transport-btn {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--ivory-soft);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .transport-btn:hover:not(:disabled) {
+      background: rgba(240, 235, 224, 0.14);
+      border-color: var(--ivory-border);
+    }
+
+    .transport-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .timeline-scrubber {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .timeline-scrubber::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--ivory-soft);
+      border: 2px solid #090a0d;
+      cursor: pointer;
+    }
+
+    .timeline-scrubber::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--ivory-soft);
+      border: 2px solid #090a0d;
+      cursor: pointer;
+    }
+
+    .transport-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       CRAFT CHAPTERS — 4-CHAPTER STICKY EDITORIAL SHOWCASE
+    ========================================================================= */
+    .craft-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+      gap: clamp(28px, 5vw, 72px);
+      align-items: start;
+    }
+
+    .craft-list {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .craft-card {
+      padding: clamp(28px, 3.6vw, 42px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 220px;
+      justify-content: center;
+      opacity: 0.48;
+      transition: opacity 0.45s ease, border-color 0.45s ease;
+    }
+
+    .craft-card.active {
+      opacity: 1;
+      border-top-color: rgba(247, 244, 236, 0.34);
+    }
+
+    .craft-card-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(240, 235, 224, 0.8);
+    }
+
+    .craft-card h3 {
+      font-family: var(--font-display);
+      font-size: clamp(1.45rem, 2.5vw, 2.05rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .craft-card p {
+      color: var(--text-secondary);
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: 50ch;
+    }
+
+    .craft-sticky {
+      position: sticky;
+      top: 116px;
+    }
+
+    .craft-stage-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #07080c;
+      border-top: 1px solid var(--border-top);
+      border-left: 1px solid var(--border-side);
+      border-right: 1px solid var(--border-side);
+      border-bottom: 1px solid var(--border-bottom);
+      box-shadow: var(--shadow-deep);
+    }
+
+    .craft-stage-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.05);
+      transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+    }
+
+    .craft-stage-slide.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .craft-stage-badge {
+      position: absolute;
+      bottom: 18px;
+      left: 18px;
+      z-index: 3;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background: rgba(5, 5, 7, 0.8);
+      border: 1px solid rgba(247, 244, 236, 0.24);
+      color: var(--ivory-soft);
+    }
+
+    @media (max-width: 860px) {
+      .craft-layout { grid-template-columns: 1fr; }
+      .craft-sticky { position: static; order: -1; }
+      .craft-stage-frame { aspect-ratio: 16 / 10; }
+      .craft-card { opacity: 1; min-height: auto; }
+    }
+
+    /* =========================================================================
+       CONTACT FOOTER (INSTAGRAM ONLY)
+    ========================================================================= */
+    .contact-card {
+      padding: clamp(44px, 7vw, 84px) clamp(24px, 5vw, 60px);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(240, 235, 224, 0.06);
+      border: 1px solid rgba(247, 244, 236, 0.22);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ivory-soft);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ivory-soft);
+      box-shadow: 0 0 10px rgba(247, 244, 236, 0.72);
+      animation: pulseDot 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.5; }
+    }
+
+    .contact-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+    }
+
+    .contact-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .social-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: transform 0.25s var(--ease-out), background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .social-pill:hover {
+      transform: translateY(-2px);
+      background: rgba(240, 235, 224, 0.1);
+      border-color: var(--ivory-border);
+    }
+
+    .site-footer {
+      position: relative;
+      z-index: 4;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-block: 28px;
+      margin-top: 20px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .back-top-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .back-top-btn:hover {
+      border-color: var(--ivory-border);
+      color: var(--ivory-soft);
+    }
+
+    /* =========================================================================
+       GLASS LIGHTBOX PLAYER (LOCKS TO EXACT VIDEO DIMENSIONS, NO CROPPING)
+    ========================================================================= */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(4, 4, 6, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s var(--ease-out);
+    }
+
+    .lightbox.open { opacity: 1; pointer-events: auto; }
+
+    .lightbox-dialog {
+      width: 100%;
+      max-width: 1020px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(250px, 0.65fr);
+      gap: 24px;
+      align-items: center;
+      transform: scale(0.96) translateY(14px);
+      transition: transform 0.34s var(--ease-out);
+    }
+
+    .lightbox.open .lightbox-dialog { transform: scale(1) translateY(0); }
+
+    .lb-video-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .lightbox-media {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 68vh;
+      margin-inline: auto;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #050507;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .lightbox-media video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform: translateZ(0);
+    }
+
+    .lb-controls {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(5, 5, 7, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lb-timecode {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .lightbox-side {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .lightbox-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .lightbox-side h3 {
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 2.4vw, 2rem);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .lightbox-side p {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .lb-nav-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .lb-nav-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .lb-nav-btn:hover {
+      border-color: var(--ivory-border);
+      color: var(--ivory-soft);
+    }
+
+    .lb-close {
+      position: fixed;
+      top: 20px;
+      right: 22px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      z-index: 210;
+    }
+
+    .lb-close:hover { background: rgba(255, 255, 255, 0.18); }
+
+    @media (max-width: 820px) {
+      .lightbox-dialog { grid-template-columns: 1fr; padding: 14px; }
+      .lightbox-media { max-height: 50vh; }
+    }
+
+    /* Glass Toast */
+    .toast {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translate3d(-50%, 18px, 0);
+      z-index: 280;
+      padding: 11px 22px;
+      border-radius: var(--radius-pill);
+      background: rgba(10, 11, 16, 0.94);
+      border: 1px solid var(--ivory-border);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      color: var(--ivory-soft);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s var(--ease-out);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .reveal, .archive-card { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Background with Volumetric Halos & Offscreen-Cached Bokeh Canvas -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-halo halo-ivory"></div>
+    <div class="ambient-halo halo-slate"></div>
+    <div class="horizon-hairline"></div>
+    <canvas id="bokehCanvas"></canvas>
+  </div>
+  <div class="vignette-layer" aria-hidden="true"></div>
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Top Scroll Progress Hairline -->
+  <div class="scroll-progress" aria-hidden="true">
+    <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+  </div>
+
+  <!-- Floating Frosted Glass Navigation Bar -->
+  <header class="site-header" id="siteHeader">
+    <nav class="nav-shell" aria-label="Primary navigation">
+      <a href="#top" class="brand" data-smooth-anchor>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span id="navBrandText">NUMB EDITOR</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#work" class="nav-link" data-smooth-anchor>Work</a></li>
+        <li><a href="#color-lab" class="nav-link" data-smooth-anchor>Color Lab</a></li>
+        <li><a href="#craft" class="nav-link" data-smooth-anchor>Craft</a></li>
+        <li><a href="#contact" class="nav-link" data-smooth-anchor>Contact</a></li>
+      </ul>
+      <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Open menu" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <line x1="4" y1="8" x2="20" y2="8"></line>
+          <line x1="4" y1="16" x2="20" y2="16"></line>
+        </svg>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <button type="button" class="mobile-close" id="mobileClose" aria-label="Close menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+      </svg>
+    </button>
+    <a href="#work" data-smooth-anchor>Work</a>
+    <a href="#color-lab" data-smooth-anchor>Color Lab</a>
+    <a href="#craft" data-smooth-anchor>Craft</a>
+    <a href="#contact" data-smooth-anchor>Contact</a>
+  </div>
+
+  <main id="top">
+    <!-- 1. HERO: PALE-CHAMPAGNE GLASS WORDMARK + 3D ARC OF 8 CLEAN AUTOPLAYING REELS -->
+    <section class="hero" id="hero">
+      <div class="hero-3d-viewport" aria-label="3D vertical reel showcase">
+        <div class="hero-3d-stage" id="hero3dStage"></div>
+      </div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="hero-foreground" id="heroForeground">
+        <div class="hero-title-wrap">
+          <h1 class="hero-title" id="heroTitle" aria-label="NUMB EDITOR">
+            <span class="char" data-dir="-4.5">N</span>
+            <span class="char" data-dir="-3.5">U</span>
+            <span class="char" data-dir="-2.5">M</span>
+            <span class="char" data-dir="-1.5">B</span>
+            <span class="char space" aria-hidden="true">&nbsp;</span>
+            <span class="char" data-dir="1.0">E</span>
+            <span class="char" data-dir="2.0">D</span>
+            <span class="char" data-dir="3.0">I</span>
+            <span class="char" data-dir="4.0">T</span>
+            <span class="char" data-dir="5.0">O</span>
+            <span class="char" data-dir="6.0">R</span>
+          </h1>
+        </div>
+
+        <div class="hero-role-pill">
+          <span>Photographer</span>
+          <span class="role-sep" aria-hidden="true">&bull;</span>
+          <span>After Effects</span>
+        </div>
+
+        <p class="hero-subtitle">Shaping nocturnal stillness and rhythmic motion into sharp vertical frames.</p>
+
+        <div class="hero-actions">
+          <a href="#work" class="btn-glass-primary" data-smooth-anchor>Explore Reels</a>
+          <a href="#contact" class="btn-glass-outline" data-smooth-anchor>Get in Touch</a>
+        </div>
+      </div>
+
+      <div class="hero-scroll-cue" aria-hidden="true">
+        <span>Scroll</span>
+        <span class="scroll-line"></span>
+      </div>
+    </section>
+
+    <!-- 2. SCROLL-LINKED HORIZONTAL MARQUEE -->
+    <div class="marquee-band" aria-hidden="true">
+      <div class="marquee-track" id="marqueeTrack"></div>
+    </div>
+
+    <!-- 3. SELECTED WORK: JUSTIFIED ROWS ON DESKTOP, SWIPE TRACK ON MOBILE -->
+    <section id="work">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">01 / Selected Work</span>
+          <h2 class="section-title reveal">Vertical Archive</h2>
+          <p class="section-lead reveal">
+            A curated collection of vertical reels and After Effects motion studies presented directly in balanced rows.
+          </p>
+        </div>
+
+        <div class="filter-bar reveal">
+          <div class="filter-tabs" id="filterTabs" role="tablist" aria-label="Work categories">
+            <span class="filter-indicator" id="filterIndicator" aria-hidden="true"></span>
+            <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">All</button>
+            <button type="button" class="filter-tab" data-filter="Reels" role="tab" aria-selected="false">Reels</button>
+          </div>
+        </div>
+
+        <div class="justified-grid" id="justifiedGrid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 4. COLOR LAB (STRICTLY BEFORE / COMPARE / AFTER) -->
+    <section id="color-lab">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">02 / Color Lab</span>
+          <h2 class="section-title reveal">Color Breakdown</h2>
+          <p class="section-lead reveal">
+            Drag across the vertical frame or switch between Before, Compare, and After to inspect tonal depth and highlight control.
+          </p>
+        </div>
+
+        <div class="glass-surface color-lab-card reveal" id="colorLabShell">
+          <div class="segmented-control" id="colorSegControl" role="tablist" aria-label="Color view mode">
+            <span class="seg-indicator" id="segIndicator" aria-hidden="true"></span>
+            <button type="button" class="seg-btn" data-mode="before" role="tab" aria-selected="false">Before</button>
+            <button type="button" class="seg-btn active" data-mode="compare" role="tab" aria-selected="true">Compare</button>
+            <button type="button" class="seg-btn" data-mode="after" role="tab" aria-selected="false">After</button>
+          </div>
+
+          <div class="ba-stage-wrap">
+            <div
+              class="ba-stage animate-split"
+              id="baStage"
+              role="slider"
+              tabindex="0"
+              aria-label="Before and after comparison slider"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="50"
+            >
+              <div class="ba-layer ba-after-layer">
+                <canvas id="labAfterCanvas"></canvas>
+                <video id="labAfterVideo" playsinline loop preload="metadata" style="display:none;"></video>
+              </div>
+              <div class="ba-layer ba-before-layer">
+                <canvas id="labBeforeCanvas"></canvas>
+                <video id="labBeforeVideo" playsinline loop muted preload="metadata" style="display:none;"></video>
+              </div>
+
+              <span class="ba-label left" id="baLabelLeft">Before</span>
+              <span class="ba-label right" id="baLabelRight">After</span>
+
+              <div class="ba-handle" aria-hidden="true">
+                <div class="ba-knob">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <polyline points="9,7 4,12 9,17"></polyline>
+                    <polyline points="15,7 20,12 15,17"></polyline>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="ba-spinner" id="labSpinner" aria-hidden="true">
+                <span class="ba-spinner-ring"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-dock">
+            <div class="transport-card">
+              <div class="transport-row">
+                <button type="button" class="transport-btn" id="labPlayBtn" aria-label="Pause playback">
+                  <svg id="labPlayIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                    <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                  </svg>
+                </button>
+                <input type="range" class="timeline-scrubber" id="labScrubber" min="0" max="1000" value="0" aria-label="Video timeline scrubber" />
+                <button type="button" class="transport-btn" id="labMuteBtn" aria-label="Toggle mute" disabled>
+                  <svg id="labMuteIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <polygon points="11,5 6,9 2,9 2,15 6,15 11,19"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                  </svg>
+                </button>
+              </div>
+              <div class="transport-meta">
+                <span id="labModeStatus">Preview</span>
+                <span id="labTimecode">00:00 / 00:12</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CRAFT CHAPTERS (4-CHAPTER STICKY EDITORIAL SHOWCASE) -->
+    <section id="craft">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">03 / Craft</span>
+          <h2 class="section-title reveal">Four Disciplines</h2>
+        </div>
+
+        <div class="craft-layout">
+          <div class="craft-list" id="craftList">
+            <article class="glass-surface craft-card active" data-chapter="0">
+              <span class="craft-card-num">01 &mdash; Visual Direction</span>
+              <h3>Visual Direction</h3>
+              <p>Composition, directional lighting, and spatial restraint planned from the first frame so every cut carries calm authority and atmosphere.</p>
+            </article>
+            <article class="glass-surface craft-card" data-chapter="1">
+              <span class="craft-card-num">02 &mdash; After Effects Compositing</span>
+              <h3>After Effects Compositing</h3>
+              <p>Clean motion curves, layered masks, and seamless optical transitions built inside After Effects with zero unnecessary clutter.</p>
+            </article>
+            <article class="glass-surface craft-card" data-chapter="2">
+              <span class="craft-card-num">03 &mdash; Color &amp; Finishing</span>
+              <h3>Color &amp; Finishing</h3>
+              <p>Balanced shadow density, controlled highlights, and subtle pale-ivory accents crafted to keep every frame deep and razor crisp.</p>
+            </article>
+            <article class="glass-surface craft-card" data-chapter="3">
+              <span class="craft-card-num">04 &mdash; Rhythm &amp; Pacing</span>
+              <h3>Rhythm &amp; Pacing</h3>
+              <p>Vertical timing sculpted around breath, movement, and sound so viewers stay locked from the opening glance through the final fade.</p>
+            </article>
+          </div>
+
+          <div class="craft-sticky">
+            <div class="craft-stage-frame" id="craftStageFrame">
+              <div class="craft-stage-slide active" data-stage="0"></div>
+              <div class="craft-stage-slide" data-stage="1"></div>
+              <div class="craft-stage-slide" data-stage="2"></div>
+              <div class="craft-stage-slide" data-stage="3"></div>
+              <span class="craft-stage-badge" id="craftStageBadge">01 &mdash; Visual Direction</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CONTACT FOOTER (INSTAGRAM ONLY) -->
+    <section id="contact">
+      <div class="container">
+        <div class="glass-surface contact-card reveal">
+          <span class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="statusText">Open for Creative Commissions</span>
+          </span>
+          <h2 class="contact-title">Let&rsquo;s Shape Your Next Frame.</h2>
+          <div class="contact-actions">
+            <button type="button" class="btn-glass-primary" id="copyEmailBtn">Copy Email</button>
+            <a href="https://instagram.com/" target="_blank" rel="noopener noreferrer" class="social-pill" id="instagramLink">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+                <circle cx="12" cy="12" r="4"></circle>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor"></circle>
+              </svg>
+              <span>Instagram</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 NUMB EDITOR</span>
+      <button type="button" class="back-top-btn" id="backTopBtn">Back to top &uarr;</button>
+    </div>
+  </footer>
+
+  <!-- Glass Lightbox Player -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lbTitle">
+    <button type="button" class="lb-close" id="lbClose" aria-label="Close modal">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+      </svg>
+    </button>
+    <div class="glass-surface lightbox-dialog">
+      <div class="lb-video-col">
+        <div class="lightbox-media" id="lbMedia"></div>
+        <div class="lb-controls">
+          <button type="button" class="transport-btn" id="lbPlayBtn" aria-label="Pause video">
+            <svg id="lbPlayIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+          </button>
+          <input type="range" class="timeline-scrubber" id="lbScrubber" min="0" max="1000" value="0" aria-label="Lightbox timeline scrubber" />
+          <span class="lb-timecode" id="lbTimecode">00:00 / 00:00</span>
+          <button type="button" class="transport-btn" id="lbMuteBtn" aria-label="Toggle mute">
+            <svg id="lbMuteIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polygon points="11,5 6,9 2,9 2,15 6,15 11,19"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <button type="button" class="transport-btn" id="lbFsBtn" aria-label="Fullscreen">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="lightbox-side">
+        <div class="lightbox-badges" id="lbBadges"></div>
+        <h3 id="lbTitle">Title</h3>
+        <p id="lbNotes"></p>
+        <div class="lb-nav-row">
+          <button type="button" class="lb-nav-btn" id="lbPrev">&larr; Prev</button>
+          <button type="button" class="lb-nav-btn" id="lbNext">Next &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Glass Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">Done</div>
+
+  <script>
+    /**
+     * =========================================================================
+     * PORTFOLIO_CONFIG — OWNER CONTROL PANEL
+     * Edit your direct .mp4 paths/URLs, aspect ratios ("9:16", "4:5", "16:9",
+     * "1:1", "auto"), email, and Instagram link right here.
+     * No poster/cover images or upload UI anywhere.
+     * =========================================================================
+     */
+    const PORTFOLIO_CONFIG = {
+      brand: "NUMB EDITOR",
+      roleLabel: "Photographer • After Effects",
+      statusText: "Open for Creative Commissions",
+      email: "numb.psl@gmail.com",
+      instagramUrl: "https://www.instagram.com/nuumb.ffx?utm_source=ig_web_button_share_sheet&dmpr=ZDNlZDc0MzIxNw==",
+
+      colorLab: {
+        beforeVideoUrl: "", // e.g. "./videos/before.mp4"
+        afterVideoUrl: "",  // e.g. "./videos/after.mp4"
+        ratio: "9:16"       // "9:16", "4:5", "1:1", "16:9", or "auto"
+      },
+
+      heroReels: [
+        { id: "h1", title: "Midnight Drift",  tag: "Reels", ratio: "9:16", videoUrl: "./videos/11.mp4", notes: "Vertical automotive sequence shaped with clean velocity curves and subtle highlight bloom.", palette: ["#07080d", "rgba(240,235,224,0.22)", "rgba(118,146,192,0.24)"] },
+        { id: "h2", title: "Glass Corridor",  tag: "Reels", ratio: "9:16", videoUrl: "./videos/11.mp4", notes: "Symmetrical evening study balanced with deep obsidian falloff and restrained contrast.", palette: ["#06070a", "rgba(180,200,228,0.22)", "rgba(240,235,224,0.14)"] },
+        { id: "h3", title: "Velvet Pulse",    tag: "Reels", ratio: "9:16", videoUrl: "./videos/11.mp4", notes: "Minimal studio motion piece layered with delicate rim light and smooth transitions.", palette: ["#08070d", "rgba(148,136,196,0.22)", "rgba(240,235,224,0.14)"] },
+        { id: "h4", title: "Rain Transit",    tag: "Reels", ratio: "9:16", videoUrl: "./videos/11.mp4", notes: "Late-night rain reel finished with cohesive shadow density and soft halation.", palette: ["#05080f", "rgba(120,164,212,0.24)", "rgba(240,235,224,0.18)"] },
+        { id: "h5", title: "Ivory Study",     tag: "Reels", ratio: "9:16", videoUrl: "./videos/11.mp4", notes: "Low-key vertical portrait finished with pale directional light and gentle roll-off.", palette: ["#08080a", "rgba(247,244,236,0.22)", "rgba(110,118,138,0.18)"] },
+        { id: "h6", title: "Obsidian Cut",    tag: "Reels", ratio: "9:16", videoUrl: "./videos/11.mp4", notes: "Dark lookbook cut built around rhythmic stillness and crisp geometric masks.", palette: ["#060609", "rgba(156,168,196,0.18)", "rgba(240,235,224,0.16)"] },
+        { id: "h7", title: "Silent Street",   tag: "Reels", ratio: "9:16", videoUrl: "./videos/11.mp4", notes: "Vertical visual loop blending atmospheric haze with quiet slate-blue depth.", palette: ["#060911", "rgba(130,158,200,0.22)", "rgba(240,235,224,0.12)"] },
+        { id: "h8", title: "Pale Horizon",    tag: "Reels", ratio: "9:16", videoUrl: "./videos/11.mp4", notes: "Twilight frame balancing cool shadows with understated ivory highlights.", palette: ["#07080c", "rgba(240,235,224,0.2)",  "rgba(134,154,192,0.2)"] }
+      ],
+
+      projects: [
+        { id: "p1", title: "Midnight Drift",  category: "Reels", tag: "Reels", ratio: "9:16", tool: "After Effects", year: "2026", videoUrl: "", notes: "Vertical automotive sequence shaped with clean velocity curves and subtle highlight bloom.", palette: ["#07080d", "rgba(240,235,224,0.24)", "rgba(118,146,192,0.26)"] },
+        { id: "p2", title: "Glass Corridor",  category: "Reels", tag: "Reels", ratio: "9:16", tool: "After Effects", year: "2026", videoUrl: "", notes: "Symmetrical evening study balanced with deep obsidian falloff and restrained contrast.", palette: ["#06070a", "rgba(176,196,226,0.22)", "rgba(240,235,224,0.16)"] },
+        { id: "p3", title: "Velvet Pulse",    category: "Reels", tag: "Reels", ratio: "9:16", tool: "After Effects", year: "2026", videoUrl: "", notes: "Minimal studio motion piece layered with delicate rim light and smooth transitions.", palette: ["#08070d", "rgba(148,136,196,0.24)", "rgba(240,235,224,0.15)"] },
+        { id: "p4", title: "Rain Transit",    category: "Reels", tag: "Reels", ratio: "9:16", tool: "After Effects", year: "2026", videoUrl: "", notes: "Late-night rain reel finished with cohesive shadow density and soft halation.", palette: ["#05080f", "rgba(120,164,212,0.25)", "rgba(240,235,224,0.18)"] },
+        { id: "p5", title: "Ivory Study",     category: "Reels", tag: "Reels", ratio: "9:16", tool: "After Effects", year: "2026", videoUrl: "", notes: "Low-key vertical portrait finished with pale directional light and gentle roll-off.", palette: ["#08080a", "rgba(247,244,236,0.24)", "rgba(110,118,138,0.18)"] },
+        { id: "p6", title: "Obsidian Cut",    category: "Reels", tag: "Reels", ratio: "9:16", tool: "After Effects", year: "2026", videoUrl: "", notes: "Dark lookbook cut built around rhythmic stillness and crisp geometric masks.", palette: ["#060609", "rgba(156,168,196,0.2)",  "rgba(240,235,224,0.16)"] }
+      ]
+    };
+
+    /* Bind basic branding strings */
+    document.getElementById("navBrandText").textContent = PORTFOLIO_CONFIG.brand;
+    document.getElementById("statusText").textContent = PORTFOLIO_CONFIG.statusText;
+    document.getElementById("instagramLink").href = PORTFOLIO_CONFIG.instagramUrl;
+
+    /* Populate kinetic marquee track */
+    const marqueeTrack = document.getElementById("marqueeTrack");
+    const marqueePhrases = [
+      "NUMB EDITOR",
+      "PHOTOGRAPHY",
+      "AFTER EFFECTS",
+      "VERTICAL REELS",
+      "COLOR GRADING",
+      "MOTION DIRECTION"
+    ];
+    marqueeTrack.innerHTML = [...marqueePhrases, ...marqueePhrases]
+      .map(label => `<span class="marquee-item">${label}<span class="marquee-dot" aria-hidden="true"></span></span>`)
+      .join("");
+
+    /* Helper: Build animated dark cinema fallback surface */
+    function buildDemoSurfaceHTML(palette, dur = 14) {
+      const [bg, a, b] = palette || ["#07080c", "rgba(240,235,224,0.18)", "rgba(118,142,190,0.2)"];
+      return `
+        <div class="cinema-demo" style="--demo-bg:${bg};--demo-a:${a};--demo-b:${b};--demo-dur:${dur}s;--demo-sweep:${Math.max(7, dur - 4)}s;"></div>
+      `;
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    /* Seek video to 0.1s once metadata loads so real first frame renders without cover image */
+    function primeVideoFrame(videoEl) {
+      if (!videoEl) return;
+      videoEl.addEventListener("loadedmetadata", () => {
+        if (videoEl.currentTime === 0 && videoEl.duration > 0.15) {
+          try { videoEl.currentTime = 0.1; } catch (_) {}
+        }
+      }, { once: true });
+    }
+
+    function parseRatio(str) {
+      if (!str || str === "auto") return 9 / 16;
+      const parts = String(str).split(/[:/]/).map(Number);
+      if (parts.length === 2 && parts[0] > 0 && parts[1] > 0) {
+        return parts[0] / parts[1];
+      }
+      return 9 / 16;
+    }
+
+    /* Global active preview lock for Selected Work hover previews */
+    let activeInlineVideo = null;
+    function setActiveInlineVideo(videoEl) {
+      if (activeInlineVideo && activeInlineVideo !== videoEl) {
+        activeInlineVideo.pause();
+        try { activeInlineVideo.currentTime = 0; } catch (_) {}
+      }
+      activeInlineVideo = videoEl;
+      if (videoEl) {
+        videoEl.muted = true;
+        videoEl.playsInline = true;
+        videoEl.loop = true;
+        videoEl.play().catch(() => {});
+      }
+    }
+    function stopInlineVideo(videoEl) {
+      if (!videoEl) return;
+      videoEl.pause();
+      try { videoEl.currentTime = 0; } catch (_) {}
+      if (activeInlineVideo === videoEl) activeInlineVideo = null;
+    }
+
+    let labIsActivelyPlaying = false;
+    let lightboxIsActivelyPlaying = false;
+    function syncVideoPlayingClass() {
+      document.body.classList.toggle("is-video-playing", labIsActivelyPlaying || lightboxIsActivelyPlaying);
+    }
+
+    /* =========================================================================
+       HERO: 3D CURVED ARC OF 8 CLEAN AUTOPLAYING 9:16 REELS (NO LIGHTBOX OPEN)
+    ========================================================================= */
+    const hero3dStage = document.getElementById("hero3dStage");
+    const heroForeground = document.getElementById("heroForeground");
+    const heroChars = document.querySelectorAll("#heroTitle .char[data-dir]");
+
+    const reelSlots = [
+      { x: -46, y: -12, z: -380, ry: 34, rx: 4,  op: 0.5 },
+      { x: -33, y: 16,  z: -165, ry: 24, rx: -3, op: 0.78 },
+      { x: -20, y: -20, z: -275, ry: 14, rx: 4,  op: 0.58 },
+      { x: -8,  y: 25,  z: -415, ry: 7,  rx: -4, op: 0.42 },
+      { x: 9,   y: -24, z: -405, ry: -7, rx: 4,  op: 0.44 },
+      { x: 21,  y: 18,  z: -245, ry: -15, rx: -3, op: 0.65 },
+      { x: 34,  y: -15, z: -155, ry: -24, rx: 3,  op: 0.8 },
+      { x: 47,  y: 13,  z: -365, ry: -34, rx: -4, op: 0.52 }
+    ];
+
+    const reelElements = [];
+
+    PORTFOLIO_CONFIG.heroReels.slice(0, 8).forEach((reel, idx) => {
+      const slot = reelSlots[idx];
+      const card = document.createElement("div");
+      card.className = "reel-card-3d";
+      card.style.opacity = String(slot.op);
+      card.setAttribute("aria-hidden", "true");
+
+      /* Completely clean card: zero text, titles, indices, labels, or play icons */
+      const mediaHTML = reel.videoUrl
+        ? `<video src="${reel.videoUrl}" autoplay muted loop playsinline preload="metadata"></video>`
+        : buildDemoSurfaceHTML(reel.palette, 12 + idx * 1.4);
+
+      card.innerHTML = `
+        <div class="reel-card-media">${mediaHTML}</div>
+        <div class="reel-depth-shade"></div>
+      `;
+
+      const vid = card.querySelector("video");
+      if (vid) {
+        vid.muted = true;
+        vid.play().catch(() => {});
+      }
+
+      hero3dStage.appendChild(card);
+      reelElements.push({ el: card, vid, slot, phase: idx * 0.9 });
+    });
+
+    /* GPU Optimization: Pause hero reel decoders when scrolled out of view */
+    let tabHidden = false;
+    let heroInView = true;
+    function setHeroReelsPlayback(shouldPlay) {
+      for (let i = 0; i < reelElements.length; i++) {
+        const v = reelElements[i].vid;
+        if (!v) continue;
+        if (shouldPlay) {
+          if (v.paused) v.play().catch(() => {});
+        } else {
+          if (!v.paused) v.pause();
+        }
+      }
+    }
+
+    const heroObs = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        heroInView = en.isIntersecting && en.intersectionRatio >= 0.05;
+        setHeroReelsPlayback(heroInView && !tabHidden);
+      });
+    }, { threshold: [0, 0.05] });
+    heroObs.observe(document.getElementById("hero"));
+
+    /* Craft Chapters palettes & labels */
+    const craftPalettes = [
+      ["#07080d", "rgba(240,235,224,0.22)", "rgba(118,146,192,0.24)"],
+      ["#06070a", "rgba(176,196,226,0.22)", "rgba(240,235,224,0.16)"],
+      ["#08070d", "rgba(148,136,196,0.22)", "rgba(240,235,224,0.15)"],
+      ["#05080f", "rgba(120,164,212,0.24)", "rgba(240,235,224,0.18)"]
+    ];
+    const craftLabels = [
+      "01 — Visual Direction",
+      "02 — After Effects Compositing",
+      "03 — Color & Finishing",
+      "04 — Rhythm & Pacing"
+    ];
+
+    document.querySelectorAll(".craft-stage-slide").forEach((slide, i) => {
+      slide.innerHTML = buildDemoSurfaceHTML(craftPalettes[i], 13 + i * 2);
+    });
+
+    /* =========================================================================
+       SELECTED WORK — JUSTIFIED ROWS (DESKTOP) / HORIZONTAL SWIPE (MOBILE)
+    ========================================================================= */
+    const filterTabsEl = document.getElementById("filterTabs");
+    const filterIndicator = document.getElementById("filterIndicator");
+    const justifiedGrid = document.getElementById("justifiedGrid");
+
+    const state = { filter: "all" };
+    let renderedRows = [];
+    let currentFiltered = [];
+
+    function moveIndicator(container, indicator, activeBtn) {
+      if (!activeBtn) return;
+      const cRect = container.getBoundingClientRect();
+      const bRect = activeBtn.getBoundingClientRect();
+      indicator.style.width = `${bRect.width}px`;
+      indicator.style.transform = `translate3d(${bRect.left - cRect.left - 5}px, 0, 0)`;
+    }
+
+    const inlineVidObs = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) {
+          const v = en.target.querySelector("video");
+          if (v && !v.paused) stopInlineVideo(v);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    function renderArchive(animate = false) {
+      const containerW = justifiedGrid.clientWidth;
+      if (containerW <= 0) return;
+
+      const buildDOM = () => {
+        const items = PORTFOLIO_CONFIG.projects.filter(p => state.filter === "all" || p.category === state.filter);
+        currentFiltered = items;
+
+        const gap = 18;
+        const targetH = containerW < 560 ? 290 : containerW < 920 ? 340 : 405;
+        const maxH = containerW < 560 ? 440 : 495;
+
+        const rows = [];
+        let row = [];
+        let sum = 0;
+
+        items.forEach(item => {
+          const r = parseRatio(item.ratio);
+          row.push({ item, r });
+          sum += r;
+          const h = (containerW - gap * (row.length - 1)) / sum;
+          if (h <= targetH) {
+            rows.push({ cards: row, h: Math.max(190, Math.min(h, maxH)), full: true });
+            row = [];
+            sum = 0;
+          }
+        });
+
+        if (row.length) {
+          const estH = (containerW - gap * (row.length - 1)) / sum;
+          rows.push({ cards: row, h: Math.min(targetH, Math.max(230, estH)), full: estH <= maxH });
+        }
+
+        stopInlineVideo(activeInlineVideo);
+        justifiedGrid.innerHTML = "";
+        renderedRows = [];
+        let cardOrder = 0;
+
+        rows.forEach(rObj => {
+          const rowEl = document.createElement("div");
+          rowEl.className = "justified-row";
+          const slotList = [];
+
+          rObj.cards.forEach(({ item, r }, idxInRow) => {
+            const w = rObj.full ? Math.max(120, Math.floor(rObj.h * r)) : Math.min(containerW, Math.floor(rObj.h * r));
+            const slot = document.createElement("div");
+            slot.className = "archive-card-slot";
+            slot.style.width = `${w}px`;
+            slot.style.height = `${Math.round(rObj.h)}px`;
+
+            const card = document.createElement("article");
+            card.className = "archive-card";
+            card.setAttribute("tabindex", "0");
+            card.setAttribute("role", "button");
+
+            const mediaHTML = item.videoUrl
+              ? `<video src="${item.videoUrl}#t=0.1" muted loop playsinline preload="metadata"></video>`
+              : buildDemoSurfaceHTML(item.palette, 11 + cardOrder * 1.1);
+
+            card.innerHTML = `
+              <div class="archive-media">${mediaHTML}</div>
+              <div class="archive-scrim"></div>
+              <div class="archive-top">
+                <span class="chip-role">${item.category}</span>
+              </div>
+              <div class="archive-bottom">
+                <div>
+                  <h3 class="archive-title">${item.title}</h3>
+                  <div class="archive-meta">${item.tool} &middot; ${item.year}</div>
+                </div>
+              </div>
+            `;
+
+            const vid = card.querySelector("video");
+            if (vid) {
+              primeVideoFrame(vid);
+              card.addEventListener("pointerenter", () => {
+                if (!lightboxIsActivelyPlaying) setActiveInlineVideo(vid);
+              });
+              card.addEventListener("mouseleave", () => stopInlineVideo(vid));
+              inlineVidObs.observe(card);
+            }
+
+            const openItem = () => openLightboxList(currentFiltered, currentFiltered.indexOf(item));
+            card.addEventListener("click", openItem);
+            card.addEventListener("keydown", e => {
+              if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openItem(); }
+            });
+
+            slot.appendChild(card);
+            rowEl.appendChild(slot);
+
+            const centerOffset = rObj.cards.length > 1
+              ? (idxInRow / (rObj.cards.length - 1)) * 2 - 1
+              : 0;
+            slotList.push({ el: slot, norm: centerOffset });
+
+            const delay = cardOrder * 40;
+            setTimeout(() => card.classList.add("entered"), delay + 20);
+            cardOrder++;
+          });
+
+          justifiedGrid.appendChild(rowEl);
+          renderedRows.push({ el: rowEl, slots: slotList, top: 0, h: 0 });
+        });
+
+        cacheMetrics();
+      };
+
+      if (animate) {
+        const existing = justifiedGrid.querySelectorAll(".archive-card");
+        if (existing.length) {
+          existing.forEach(c => c.classList.add("exiting"));
+          setTimeout(buildDOM, 200);
+          return;
+        }
+      }
+      buildDOM();
+    }
+
+    filterTabsEl.addEventListener("click", e => {
+      const btn = e.target.closest(".filter-tab");
+      if (!btn || btn.dataset.filter === state.filter) return;
+      filterTabsEl.querySelectorAll(".filter-tab").forEach(b => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      state.filter = btn.dataset.filter;
+      moveIndicator(filterTabsEl, filterIndicator, btn);
+      renderArchive(true);
+    });
+
+    /* =========================================================================
+       COLOR LAB — MASTER/SLAVE DUAL VIDEO, BEFORE / COMPARE / AFTER
+    ========================================================================= */
+    const baStage = document.getElementById("baStage");
+    const labBeforeCanvas = document.getElementById("labBeforeCanvas");
+    const labAfterCanvas = document.getElementById("labAfterCanvas");
+    const labBeforeVideo = document.getElementById("labBeforeVideo");
+    const labAfterVideo = document.getElementById("labAfterVideo");
+    const baLabelLeft = document.getElementById("baLabelLeft");
+    const baLabelRight = document.getElementById("baLabelRight");
+    const labSpinner = document.getElementById("labSpinner");
+
+    const colorSegControl = document.getElementById("colorSegControl");
+    const segIndicator = document.getElementById("segIndicator");
+    const labPlayBtn = document.getElementById("labPlayBtn");
+    const labPlayIcon = document.getElementById("labPlayIcon");
+    const labMuteBtn = document.getElementById("labMuteBtn");
+    const labMuteIcon = document.getElementById("labMuteIcon");
+    const labScrubber = document.getElementById("labScrubber");
+    const labModeStatus = document.getElementById("labModeStatus");
+    const labTimecode = document.getElementById("labTimecode");
+
+    const CW = 360, CH = 640;
+    labBeforeCanvas.width = CW; labBeforeCanvas.height = CH;
+    labAfterCanvas.width = CW;  labAfterCanvas.height = CH;
+    const beforeCtx = labBeforeCanvas.getContext("2d");
+    const afterCtx = labAfterCanvas.getContext("2d");
+
+    const DEMO_DURATION = 12.0;
+    let demoTime = 0;
+    let demoPlaying = true;
+    let labScrubbing = false;
+    let baMode = "compare";
+    let lastCompareSplit = 50;
+    let baDragging = false;
+    let labMuted = true;
+    let labInView = false;
+    let labUserPaused = false;
+    let labWasPlayingBeforeHide = false;
+
+    const hasBeforeUrl = Boolean(PORTFOLIO_CONFIG.colorLab.beforeVideoUrl);
+    const hasAfterUrl = Boolean(PORTFOLIO_CONFIG.colorLab.afterVideoUrl);
+    const isDualMode = hasBeforeUrl && hasAfterUrl;
+    const isSingleAfterMode = !hasBeforeUrl && hasAfterUrl;
+
+    function applyLabRatio(ratioStr) {
+      let eff = ratioStr || "9:16";
+      if (eff === "auto") {
+        const refVid = hasAfterUrl ? labAfterVideo : (hasBeforeUrl ? labBeforeVideo : null);
+        if (refVid && refVid.videoWidth > 0 && refVid.videoHeight > 0) {
+          eff = `${refVid.videoWidth}:${refVid.videoHeight}`;
+        } else {
+          eff = "9:16";
+        }
+      }
+      const r = parseRatio(eff);
+      baStage.style.aspectRatio = eff.replace(":", " / ");
+      baStage.classList.toggle("wide-stage", r > 1.12);
+    }
+
+    const rainDrops = Array.from({ length: 72 }, (_, i) => ({
+      x: (i * 53) % CW,
+      yOffset: (i * 97) % CH,
+      len: 18 + (i % 24),
+      speed: 360 + (i % 5) * 70
+    }));
+    const alleyBokeh = Array.from({ length: 12 }, (_, i) => ({
+      x: 46 + ((i * 67) % (CW - 92)),
+      y: 120 + ((i * 47) % 240),
+      r: 8 + (i % 13),
+      tone: i % 2 === 0 ? "247, 244, 236" : "138, 166, 212",
+      phase: i * 0.85
+    }));
+
+    function drawRainAlley(ctx, tSec, isRaw) {
+      const p = (tSec % DEMO_DURATION) / DEMO_DURATION;
+      const angle = p * Math.PI * 2;
+      const driftX = Math.sin(angle) * 14;
+      const driftY = Math.cos(angle) * 6;
+      const horizonY = 342 + driftY;
+      const vanishX = CW * 0.5 + driftX;
+
+      ctx.save();
+      if (isRaw) ctx.filter = "saturate(0.22) contrast(0.7) brightness(1.08)";
+
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+      skyGrad.addColorStop(0, "#05070c");
+      skyGrad.addColorStop(0.55, "#111826");
+      skyGrad.addColorStop(1, "#252b38");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, CW, horizonY);
+
+      const haze = ctx.createRadialGradient(vanishX, horizonY - 22, 10, vanishX, horizonY - 10, 170);
+      haze.addColorStop(0, "rgba(247, 244, 236, 0.34)");
+      haze.addColorStop(0.45, "rgba(148, 170, 206, 0.14)");
+      haze.addColorStop(1, "transparent");
+      ctx.fillStyle = haze;
+      ctx.fillRect(0, 0, CW, CH);
+
+      const carZ = 0.25 + 0.75 * ((p * 1.5) % 1);
+      const carY = horizonY + carZ * 105;
+      const carSpread = 10 + carZ * 42;
+      const orb = (x, y, r, color) => {
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, color);
+        g.addColorStop(1, "transparent");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      };
+      orb(vanishX - carSpread, carY, 16 + carZ * 46, "rgba(255, 251, 238, 0.54)");
+      orb(vanishX + carSpread, carY, 16 + carZ * 42, "rgba(176, 202, 242, 0.44)");
+
+      const roadGrad = ctx.createLinearGradient(0, horizonY, 0, CH);
+      roadGrad.addColorStop(0, "#10131c");
+      roadGrad.addColorStop(0.4, "#090b10");
+      roadGrad.addColorStop(1, "#040507");
+      ctx.fillStyle = roadGrad;
+      ctx.fillRect(0, horizonY, CW, CH - horizonY);
+
+      ctx.fillStyle = "#06070a";
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(108 + driftX * 0.3, 0); ctx.lineTo(126 + driftX * 0.65, horizonY + 8); ctx.lineTo(0, CH); ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(CW, 0); ctx.lineTo(CW - 102 + driftX * 0.3, 0); ctx.lineTo(CW - 122 + driftX * 0.65, horizonY + 8); ctx.lineTo(CW, CH); ctx.closePath(); ctx.fill();
+
+      for (let i = 0; i < alleyBokeh.length; i++) {
+        const b = alleyBokeh[i];
+        orb(b.x + Math.sin(angle + b.phase) * 10 + driftX * 0.4, b.y + Math.cos(angle + b.phase) * 5, b.r * 1.5, `rgba(${b.tone}, 0.16)`);
+      }
+
+      ctx.strokeStyle = "rgba(235, 240, 250, 0.18)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = 0; i < rainDrops.length; i++) {
+        const d = rainDrops[i];
+        const ry = (d.yOffset + tSec * d.speed) % (CH + 40) - 20;
+        const rx = (d.x - ry * 0.06 + CW) % CW;
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - 2, ry + d.len);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function updatePlayBtnUI(isPlaying) {
+      labPlayIcon.innerHTML = isPlaying
+        ? `<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>`
+        : `<polygon points="6,4 20,12 6,20"></polygon>`;
+    }
+
+    function updateMuteBtnUI() {
+      labMuteIcon.innerHTML = labMuted
+        ? `<polygon points="11,5 6,9 2,9 2,15 6,15 11,19"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`
+        : `<polygon points="11,5 6,9 2,9 2,15 6,15 11,19"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 5a9 9 0 0 1 0 14"></path>`;
+    }
+
+    if (hasAfterUrl) {
+      labAfterCanvas.style.display = "none";
+      labAfterVideo.style.display = "block";
+      labAfterVideo.src = PORTFOLIO_CONFIG.colorLab.afterVideoUrl;
+      labAfterVideo.muted = true;
+      primeVideoFrame(labAfterVideo);
+      if (PORTFOLIO_CONFIG.colorLab.ratio === "auto") {
+        labAfterVideo.addEventListener("loadedmetadata", () => applyLabRatio("auto"), { once: true });
+      }
+      labMuteBtn.disabled = false;
+    }
+
+    if (isDualMode) {
+      labBeforeCanvas.style.display = "none";
+      labBeforeVideo.style.display = "block";
+      labBeforeVideo.src = PORTFOLIO_CONFIG.colorLab.beforeVideoUrl;
+      labBeforeVideo.muted = true;
+      primeVideoFrame(labBeforeVideo);
+      labModeStatus.textContent = "Dual Video Synced";
+    } else if (isSingleAfterMode) {
+      labBeforeCanvas.style.display = "none";
+      labBeforeVideo.style.display = "block";
+      labBeforeVideo.src = PORTFOLIO_CONFIG.colorLab.afterVideoUrl;
+      labBeforeVideo.style.filter = "saturate(0.26) contrast(0.74) brightness(1.06)";
+      labBeforeVideo.muted = true;
+      primeVideoFrame(labBeforeVideo);
+      labModeStatus.textContent = "Color Compare";
+    } else {
+      labModeStatus.textContent = "Preview";
+    }
+
+    /* Master / Slave Sync (gentle 400ms playbackRate nudging) */
+    let driftTimer = null;
+    function startDriftChecker() {
+      clearInterval(driftTimer);
+      if (!hasAfterUrl) return;
+      driftTimer = setInterval(() => {
+        if (labAfterVideo.paused || labBeforeVideo.style.display === "none") return;
+        const diff = labAfterVideo.currentTime - labBeforeVideo.currentTime;
+        const absDiff = Math.abs(diff);
+        if (absDiff > 0.18) {
+          labBeforeVideo.currentTime = labAfterVideo.currentTime;
+          labBeforeVideo.playbackRate = 1.0;
+        } else if (absDiff > 0.04) {
+          labBeforeVideo.playbackRate = Math.max(0.93, Math.min(1.07, 1.0 + diff * 0.45));
+        } else if (labBeforeVideo.playbackRate !== 1.0) {
+          labBeforeVideo.playbackRate = 1.0;
+        }
+      }, 400);
+    }
+
+    if (hasAfterUrl) {
+      labAfterVideo.addEventListener("play", () => {
+        stopInlineVideo(activeInlineVideo);
+        if (labBeforeVideo.style.display !== "none" && labBeforeVideo.paused) labBeforeVideo.play().catch(() => {});
+        labIsActivelyPlaying = true;
+        updatePlayBtnUI(true);
+        syncVideoPlayingClass();
+        startDriftChecker();
+      });
+      labAfterVideo.addEventListener("pause", () => {
+        if (labBeforeVideo.style.display !== "none" && !labBeforeVideo.paused) labBeforeVideo.pause();
+        labBeforeVideo.playbackRate = 1.0;
+        labIsActivelyPlaying = false;
+        updatePlayBtnUI(false);
+        syncVideoPlayingClass();
+        clearInterval(driftTimer);
+      });
+      labAfterVideo.addEventListener("seeking", () => {
+        if (labBeforeVideo.style.display !== "none") labBeforeVideo.currentTime = labAfterVideo.currentTime;
+      });
+      labAfterVideo.addEventListener("seeked", () => {
+        if (labBeforeVideo.style.display !== "none") labBeforeVideo.currentTime = labAfterVideo.currentTime;
+      });
+      labAfterVideo.addEventListener("ratechange", () => {
+        if (labBeforeVideo.style.display !== "none") labBeforeVideo.playbackRate = labAfterVideo.playbackRate;
+      });
+      labAfterVideo.addEventListener("waiting", () => labSpinner.classList.add("visible"));
+      labAfterVideo.addEventListener("playing", () => labSpinner.classList.remove("visible"));
+      labBeforeVideo.addEventListener("waiting", () => labSpinner.classList.add("visible"));
+      labBeforeVideo.addEventListener("playing", () => labSpinner.classList.remove("visible"));
+      labAfterVideo.addEventListener("timeupdate", () => {
+        if (labScrubbing || !labAfterVideo.duration) return;
+        labScrubber.value = String(Math.round((labAfterVideo.currentTime / labAfterVideo.duration) * 1000));
+        labTimecode.textContent = `${fmtTime(labAfterVideo.currentTime)} / ${fmtTime(labAfterVideo.duration)}`;
+      });
+    }
+
+    labPlayBtn.addEventListener("click", () => {
+      if (!hasAfterUrl) {
+        demoPlaying = !demoPlaying;
+        labUserPaused = !demoPlaying;
+        updatePlayBtnUI(demoPlaying);
+        return;
+      }
+      if (labAfterVideo.paused) {
+        labUserPaused = false;
+        labAfterVideo.play().catch(() => {});
+      } else {
+        labUserPaused = true;
+        labAfterVideo.pause();
+      }
+    });
+
+    labMuteBtn.addEventListener("click", () => {
+      if (!hasAfterUrl) return;
+      labMuted = !labMuted;
+      labAfterVideo.muted = labMuted;
+      updateMuteBtnUI();
+    });
+
+    labScrubber.addEventListener("input", () => {
+      labScrubbing = true;
+      const frac = Number(labScrubber.value) / 1000;
+      if (!hasAfterUrl) {
+        demoTime = frac * DEMO_DURATION;
+        drawRainAlley(beforeCtx, demoTime, true);
+        drawRainAlley(afterCtx, demoTime, false);
+        labTimecode.textContent = `${fmtTime(demoTime)} / ${fmtTime(DEMO_DURATION)}`;
+      } else if (labAfterVideo.duration) {
+        const t = frac * labAfterVideo.duration;
+        labAfterVideo.currentTime = t;
+        if (labBeforeVideo.style.display !== "none") labBeforeVideo.currentTime = t;
+        labTimecode.textContent = `${fmtTime(t)} / ${fmtTime(labAfterVideo.duration)}`;
+      }
+    });
+    labScrubber.addEventListener("change", () => { labScrubbing = false; });
+
+    function setLabPlayback(shouldPlay) {
+      if (!hasAfterUrl) {
+        demoPlaying = shouldPlay && !labUserPaused;
+        updatePlayBtnUI(demoPlaying);
+        return;
+      }
+      if (shouldPlay && !labUserPaused && !tabHidden && !lightboxIsActivelyPlaying) {
+        if (labAfterVideo.paused) labAfterVideo.play().catch(() => {});
+        if (labBeforeVideo.style.display !== "none" && labBeforeVideo.paused) labBeforeVideo.play().catch(() => {});
+      } else {
+        if (!labAfterVideo.paused) labAfterVideo.pause();
+        if (labBeforeVideo.style.display !== "none" && !labBeforeVideo.paused) labBeforeVideo.pause();
+      }
+    }
+
+    const labObs = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        labInView = en.isIntersecting && en.intersectionRatio >= 0.1;
+        setLabPlayback(labInView);
+      });
+    }, { threshold: [0, 0.1] });
+    labObs.observe(document.getElementById("color-lab"));
+
+    function setSplit(pct, save = false) {
+      const v = Math.max(0, Math.min(100, pct));
+      baStage.style.setProperty("--split", `${v}%`);
+      baStage.setAttribute("aria-valuenow", Math.round(v));
+      if (save && v > 2 && v < 98) lastCompareSplit = v;
+    }
+
+    function applyColorMode(mode) {
+      baMode = mode;
+      baStage.classList.add("animate-split");
+      if (mode === "before") {
+        baStage.classList.add("mode-static");
+        setSplit(100, false);
+        baLabelLeft.style.opacity = "1";
+        baLabelRight.style.opacity = "0";
+      } else if (mode === "after") {
+        baStage.classList.add("mode-static");
+        setSplit(0, false);
+        baLabelLeft.style.opacity = "0";
+        baLabelRight.style.opacity = "1";
+      } else {
+        baStage.classList.remove("mode-static");
+        setSplit(lastCompareSplit, false);
+        baLabelLeft.style.opacity = "1";
+        baLabelRight.style.opacity = "1";
+      }
+    }
+
+    colorSegControl.addEventListener("click", e => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      colorSegControl.querySelectorAll(".seg-btn").forEach(b => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      moveIndicator(colorSegControl, segIndicator, btn);
+      applyColorMode(btn.dataset.mode);
+    });
+
+    function moveSplit(clientX) {
+      const rect = baStage.getBoundingClientRect();
+      setSplit(((clientX - rect.left) / rect.width) * 100, true);
+    }
+
+    baStage.addEventListener("pointerdown", e => {
+      if (baMode !== "compare") return;
+      baDragging = true;
+      baStage.classList.remove("animate-split");
+      baStage.setPointerCapture(e.pointerId);
+      moveSplit(e.clientX);
+    });
+    baStage.addEventListener("pointermove", e => {
+      if (baDragging && baMode === "compare") moveSplit(e.clientX);
+    });
+    baStage.addEventListener("pointerup", () => { baDragging = false; });
+    baStage.addEventListener("pointercancel", () => { baDragging = false; });
+    baStage.addEventListener("keydown", e => {
+      if (baMode !== "compare") return;
+      const cur = Number(baStage.getAttribute("aria-valuenow")) || 50;
+      baStage.classList.remove("animate-split");
+      if (e.key === "ArrowLeft") { e.preventDefault(); setSplit(cur - 5, true); }
+      if (e.key === "ArrowRight") { e.preventDefault(); setSplit(cur + 5, true); }
+    });
+
+    /* =========================================================================
+       GLASS LIGHTBOX PLAYER — LOCKS TO EXACT VIDEO DIMENSIONS (NO CROP/DISTORT)
+    ========================================================================= */
+    const lightbox = document.getElementById("lightbox");
+    const lbMedia = document.getElementById("lbMedia");
+    const lbTitle = document.getElementById("lbTitle");
+    const lbNotes = document.getElementById("lbNotes");
+    const lbBadges = document.getElementById("lbBadges");
+    const lbPlayBtn = document.getElementById("lbPlayBtn");
+    const lbPlayIcon = document.getElementById("lbPlayIcon");
+    const lbMuteBtn = document.getElementById("lbMuteBtn");
+    const lbMuteIcon = document.getElementById("lbMuteIcon");
+    const lbFsBtn = document.getElementById("lbFsBtn");
+    const lbScrubber = document.getElementById("lbScrubber");
+    const lbTimecode = document.getElementById("lbTimecode");
+
+    let lbList = [];
+    let lbIndex = 0;
+    let lbVideoEl = null;
+    let lbMuted = false;
+
+    function destroyLightboxVideo() {
+      if (lbVideoEl) {
+        lbVideoEl.pause();
+        lbVideoEl.removeAttribute("src");
+        lbVideoEl.load();
+        lbVideoEl = null;
+      }
+      lbMedia.innerHTML = "";
+      lightboxIsActivelyPlaying = false;
+      syncVideoPlayingClass();
+    }
+
+    function updateLbPlayUI(playing) {
+      lbPlayIcon.innerHTML = playing
+        ? `<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>`
+        : `<polygon points="6,4 20,12 6,20"></polygon>`;
+    }
+
+    function renderLightboxItem() {
+      destroyLightboxVideo();
+      const item = lbList[lbIndex];
+      if (!item) return;
+      const ratioStr = item.ratio || "9:16";
+      const numericRatio = parseRatio(ratioStr);
+      lbMedia.style.aspectRatio = ratioStr === "auto" ? "9 / 16" : ratioStr.replace(":", " / ");
+      lbMedia.style.height = numericRatio < 1 ? "min(68vh, 620px)" : "auto";
+      lbMedia.style.width = numericRatio < 1 ? "auto" : "100%";
+
+      if (item.videoUrl) {
+        const v = document.createElement("video");
+        v.src = item.videoUrl;
+        v.playsInline = true;
+        v.loop = true;
+        v.muted = lbMuted;
+        v.preload = "auto";
+        v.autoplay = true;
+        v.addEventListener("loadedmetadata", () => {
+          if (v.videoWidth > 0 && v.videoHeight > 0) {
+            const actualRatio = v.videoWidth / v.videoHeight;
+            lbMedia.style.aspectRatio = `${v.videoWidth} / ${v.videoHeight}`;
+            lbMedia.style.height = actualRatio < 1 ? "min(68vh, 620px)" : "auto";
+            lbMedia.style.width = actualRatio < 1 ? "auto" : "100%";
+          }
+        }, { once: true });
+        v.addEventListener("play", () => {
+          lightboxIsActivelyPlaying = true;
+          updateLbPlayUI(true);
+          syncVideoPlayingClass();
+        });
+        v.addEventListener("pause", () => {
+          lightboxIsActivelyPlaying = false;
+          updateLbPlayUI(false);
+          syncVideoPlayingClass();
+        });
+        v.addEventListener("timeupdate", () => {
+          if (!v.duration) return;
+          lbScrubber.value = String(Math.round((v.currentTime / v.duration) * 1000));
+          lbTimecode.textContent = `${fmtTime(v.currentTime)} / ${fmtTime(v.duration)}`;
+        });
+        lbVideoEl = v;
+        lbMedia.appendChild(v);
+        lbPlayBtn.disabled = false;
+        lbMuteBtn.disabled = false;
+        lbScrubber.disabled = false;
+      } else {
+        lbMedia.innerHTML = buildDemoSurfaceHTML(item.palette, 12);
+        lbPlayBtn.disabled = true;
+        lbMuteBtn.disabled = true;
+        lbScrubber.disabled = true;
+        lbScrubber.value = "0";
+        lbTimecode.textContent = "PREVIEW";
+      }
+
+      lbTitle.textContent = item.title;
+      lbNotes.textContent = item.notes || "";
+      lbBadges.innerHTML = `
+        <span class="chip-role">${item.category || item.tag || "Reels"}</span>
+        <span class="chip-role" style="color:var(--ivory-soft);border-color:var(--ivory-border);">${item.tool || "After Effects"}</span>
+      `;
+    }
+
+    lbPlayBtn.addEventListener("click", () => {
+      if (!lbVideoEl) return;
+      if (lbVideoEl.paused) lbVideoEl.play().catch(() => {});
+      else lbVideoEl.pause();
+    });
+
+    lbMuteBtn.addEventListener("click", () => {
+      if (!lbVideoEl) return;
+      lbMuted = !lbMuted;
+      lbVideoEl.muted = lbMuted;
+      lbMuteIcon.innerHTML = lbMuted
+        ? `<polygon points="11,5 6,9 2,9 2,15 6,15 11,19"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`
+        : `<polygon points="11,5 6,9 2,9 2,15 6,15 11,19"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 5a9 9 0 0 1 0 14"></path>`;
+    });
+
+    lbScrubber.addEventListener("input", () => {
+      if (!lbVideoEl || !lbVideoEl.duration) return;
+      lbVideoEl.currentTime = (Number(lbScrubber.value) / 1000) * lbVideoEl.duration;
+    });
+
+    lbFsBtn.addEventListener("click", () => {
+      if (lbMedia.requestFullscreen) lbMedia.requestFullscreen().catch(() => {});
+    });
+
+    function openLightboxList(list, index) {
+      stopInlineVideo(activeInlineVideo);
+      if (hasAfterUrl && !labAfterVideo.paused) labAfterVideo.pause();
+      lbList = list;
+      lbIndex = Math.max(0, index);
+      renderLightboxItem();
+      lightbox.classList.add("open");
+      lightbox.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove("open");
+      lightbox.setAttribute("aria-hidden", "true");
+      destroyLightboxVideo();
+      document.body.style.overflow = "";
+      if (labInView) setLabPlayback(true);
+    }
+
+    document.getElementById("lbClose").addEventListener("click", closeLightbox);
+    document.getElementById("lbPrev").addEventListener("click", () => {
+      if (!lbList.length) return;
+      lbIndex = (lbIndex - 1 + lbList.length) % lbList.length;
+      renderLightboxItem();
+    });
+    document.getElementById("lbNext").addEventListener("click", () => {
+      if (!lbList.length) return;
+      lbIndex = (lbIndex + 1) % lbList.length;
+      renderLightboxItem();
+    });
+    lightbox.addEventListener("click", e => { if (e.target === lightbox) closeLightbox(); });
+    document.addEventListener("keydown", e => {
+      if (!lightbox.classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") { lbIndex = (lbIndex - 1 + lbList.length) % lbList.length; renderLightboxItem(); }
+      if (e.key === "ArrowRight") { lbIndex = (lbIndex + 1) % lbList.length; renderLightboxItem(); }
+    });
+
+    /* Mobile Drawer, Toast, Copy Email & Smooth Anchor Links */
+    const mobileDrawer = document.getElementById("mobileDrawer");
+    const mobileToggle = document.getElementById("mobileToggle");
+    function setDrawer(open) {
+      mobileDrawer.classList.toggle("open", open);
+      mobileDrawer.setAttribute("aria-hidden", String(!open));
+      mobileToggle.setAttribute("aria-expanded", String(open));
+      document.body.style.overflow = open ? "hidden" : "";
+    }
+    mobileToggle.addEventListener("click", () => setDrawer(true));
+    document.getElementById("mobileClose").addEventListener("click", () => setDrawer(false));
+    mobileDrawer.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setDrawer(false)));
+
+    const toast = document.getElementById("toast");
+    let toastT;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastT);
+      toastT = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    document.getElementById("copyEmailBtn").addEventListener("click", () => {
+      const ta = document.createElement("textarea");
+      ta.value = PORTFOLIO_CONFIG.email;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("Email copied to clipboard");
+    });
+
+    /* =========================================================================
+       OFFSCREEN-CACHED BOKEH CANVAS (Pauses during video play, scroll & hidden tab)
+    ========================================================================= */
+    const bokehCanvas = document.getElementById("bokehCanvas");
+    const bCtx = bokehCanvas.getContext("2d");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let particles = [];
+    let sprites = [];
+
+    function buildSprites() {
+      const colors = ["240,235,224", "144,168,208", "218,224,234"];
+      sprites = colors.map(rgb => {
+        const c = document.createElement("canvas");
+        c.width = 64; c.height = 64;
+        const g = c.getContext("2d");
+        const rad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        rad.addColorStop(0, `rgba(${rgb}, 0.18)`);
+        rad.addColorStop(0.5, `rgba(${rgb}, 0.05)`);
+        rad.addColorStop(1, `rgba(${rgb}, 0)`);
+        g.fillStyle = rad;
+        g.fillRect(0, 0, 64, 64);
+        return c;
+      });
+    }
+
+    function resizeBokeh() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      bokehCanvas.width = w * dpr;
+      bokehCanvas.height = h * dpr;
+      bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      particles = Array.from({ length: 22 }, (_, i) => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        size: Math.random() * 44 + 14,
+        vy: -(Math.random() * 14 + 4),
+        vx: (Math.random() - 0.5) * 8,
+        sprite: sprites[i % sprites.length]
+      }));
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      tabHidden = document.hidden;
+      if (tabHidden) {
+        labWasPlayingBeforeHide = hasAfterUrl ? !labAfterVideo.paused : demoPlaying;
+        setHeroReelsPlayback(false);
+        stopInlineVideo(activeInlineVideo);
+        setLabPlayback(false);
+      } else {
+        if (heroInView) setHeroReelsPlayback(true);
+        if (labInView && labWasPlayingBeforeHide) setLabPlayback(true);
+      }
+    });
+
+    /* =========================================================================
+       NATIVE BROWSER SCROLL + UNIFIED rAF LOOP (NO WHEEL HIJACKER)
+    ========================================================================= */
+    const siteHeader = document.getElementById("siteHeader");
+    const progressBar = document.getElementById("scrollProgressBar");
+    const heroSection = document.getElementById("hero");
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+    let metrics = { maxScroll: 1, heroH: 800, vw: 1440 };
+    function cacheMetrics() {
+      metrics.vw = window.innerWidth;
+      metrics.maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      metrics.heroH = heroSection.offsetHeight || window.innerHeight;
+      renderedRows.forEach(r => {
+        const rect = r.el.getBoundingClientRect();
+        r.top = rect.top + window.scrollY;
+        r.h = rect.height;
+      });
+    }
+
+    let rawScrollY = window.scrollY || 0;
+    let smoothY = rawScrollY;
+    let scrollIdleTimer = null;
+    let mouseX = 0, mouseY = 0, smoothMX = 0, smoothMY = 0;
+
+    function markScrolling() {
+      if (!document.body.classList.contains("is-scrolling")) {
+        document.body.classList.add("is-scrolling");
+      }
+      clearTimeout(scrollIdleTimer);
+      scrollIdleTimer = setTimeout(() => {
+        document.body.classList.remove("is-scrolling");
+      }, 150);
+    }
+
+    function scrollToTarget(y) {
+      const clamped = Math.max(0, Math.min(metrics.maxScroll, y));
+      window.scrollTo({ top: clamped, behavior: "smooth" });
+    }
+
+    document.querySelectorAll("[data-smooth-anchor]").forEach(a => {
+      a.addEventListener("click", e => {
+        const href = a.getAttribute("href");
+        if (!href || !href.startsWith("#")) return;
+        const targetEl = href === "#top" ? document.body : document.querySelector(href);
+        if (!targetEl) return;
+        e.preventDefault();
+        const destY = href === "#top" ? 0 : targetEl.getBoundingClientRect().top + window.scrollY;
+        scrollToTarget(destY);
+      });
+    });
+
+    document.getElementById("backTopBtn").addEventListener("click", () => {
+      scrollToTarget(0);
+    });
+
+    window.addEventListener("scroll", () => {
+      rawScrollY = window.scrollY || 0;
+      siteHeader.classList.toggle("scrolled", rawScrollY > 40);
+      markScrolling();
+    }, { passive: true });
+
+    if (finePointer) {
+      window.addEventListener("pointermove", e => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      }, { passive: true });
+    }
+
+    let lastTime = performance.now();
+    function frame(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      if (!tabHidden) {
+        const alpha = 1 - Math.exp(-(reduceMotion ? 100 : 18) * dt);
+        smoothY += (rawScrollY - smoothY) * alpha;
+
+        smoothMX += (mouseX - smoothMX) * (1 - Math.exp(-7.5 * dt));
+        smoothMY += (mouseY - smoothMY) * (1 - Math.exp(-7.5 * dt));
+
+        progressBar.style.transform = `scaleX(${Math.max(0, Math.min(1, smoothY / metrics.maxScroll)).toFixed(4)})`;
+
+        /* Kinetic Marquee linked to scroll velocity */
+        const marqueeSpan = marqueeTrack.scrollWidth * 0.5;
+        if (marqueeSpan > 0) {
+          const marqueeOffset = ((now * 0.032 + smoothY * 0.14) % marqueeSpan);
+          marqueeTrack.style.transform = `translate3d(${(-marqueeOffset).toFixed(2)}px, 0, 0)`;
+        }
+
+        /* Hero 3D Arc & GPU Per-Character Scroll Spread */
+        if (smoothY < metrics.heroH * 1.45) {
+          const heroP = Math.max(0, Math.min(1, smoothY / Math.max(420, metrics.heroH * 0.92)));
+          const t = now * 0.00055;
+          const xScale = metrics.vw * 0.01;
+          const yScale = metrics.heroH * 0.01;
+
+          hero3dStage.style.transform = reduceMotion
+            ? "none"
+            : `rotateY(${(smoothMX * 7).toFixed(2)}deg) rotateX(${(-smoothMY * 4.5 - heroP * 10).toFixed(2)}deg)`;
+
+          heroForeground.style.transform = reduceMotion
+            ? "none"
+            : `translate3d(0, ${(-heroP * 54).toFixed(2)}px, 0) scale(${(1 - heroP * 0.06).toFixed(4)})`;
+          heroForeground.style.opacity = String(Math.max(0, 1 - heroP * 1.15).toFixed(3));
+
+          if (!reduceMotion && heroChars.length) {
+            const maxSpread = metrics.vw <= 640 ? 0.08 : 0.16;
+            heroTitle.style.letterSpacing = `${(0.02 + heroP * maxSpread).toFixed(3)}em`;
+            const s = 1 - heroP * 0.04;
+            heroTitle.style.transform = `translate3d(0, ${(-heroP * 12).toFixed(2)}px, 0) scale(${s.toFixed(4)}, ${(s * 1.35).toFixed(4)})`;
+          }
+
+          /* Animate 8 vertical 9:16 3D curved-arc hero reels with float & scroll fan-out */
+          const fan = 1 + heroP * 0.42;
+          for (let i = 0; i < reelElements.length; i++) {
+            const { el, slot, phase } = reelElements[i];
+            const floatY = reduceMotion ? 0 : Math.sin(t * 2.1 + phase) * 11;
+            const tx = slot.x * xScale * fan;
+            const ty = slot.y * yScale + floatY - heroP * 28;
+            const tz = slot.z - heroP * 140;
+            const ry = slot.ry * (1 + heroP * 0.28);
+            const rx = slot.rx;
+            el.style.transform = `translate3d(calc(-50% + ${tx.toFixed(1)}px), calc(-50% + ${ty.toFixed(1)}px), ${tz.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg)`;
+            el.style.opacity = String(Math.max(0, slot.op * (1 - heroP * 0.55)).toFixed(3));
+          }
+        }
+
+        /* Demo Rain-Alley Canvas (runs only when URLs are empty & visible) */
+        if (!hasAfterUrl && labInView && !document.body.classList.contains("is-video-playing")) {
+          if (demoPlaying && !labScrubbing) {
+            demoTime = (demoTime + dt) % DEMO_DURATION;
+            labScrubber.value = String(Math.round((demoTime / DEMO_DURATION) * 1000));
+            labTimecode.textContent = `${fmtTime(demoTime)} / ${fmtTime(DEMO_DURATION)}`;
+          }
+          drawRainAlley(beforeCtx, demoTime, true);
+          drawRainAlley(afterCtx, demoTime, false);
+        }
+
+        /* Bokeh Canvas (pauses during video playback, scroll bursts, or past hero) */
+        const pauseBokeh =
+          document.body.classList.contains("is-video-playing") ||
+          document.body.classList.contains("is-scrolling") ||
+          smoothY > metrics.heroH * 1.4;
+        if (!pauseBokeh) {
+          const bw = window.innerWidth, bh = window.innerHeight;
+          bCtx.clearRect(0, 0, bw, bh);
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            if (!reduceMotion) {
+              p.x += p.vx * dt;
+              p.y += p.vy * dt;
+              if (p.y < -60) { p.y = bh + 60; p.x = Math.random() * bw; }
+              if (p.x < -60) p.x = bw + 60;
+              if (p.x > bw + 60) p.x = -60;
+            }
+            bCtx.drawImage(p.sprite, p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
+          }
+        }
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    /* Intersection Observers (Reveals & 4-Chapter Craft) */
+    const revealObs = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          en.target.classList.add("in-view");
+          revealObs.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.14 });
+    document.querySelectorAll(".reveal").forEach(el => revealObs.observe(el));
+
+    const craftCards = document.querySelectorAll(".craft-card");
+    const craftSlides = document.querySelectorAll(".craft-stage-slide");
+    const craftBadge = document.getElementById("craftStageBadge");
+    const craftObs = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        const idx = Number(en.target.dataset.chapter);
+        craftCards.forEach((c, i) => c.classList.toggle("active", i === idx));
+        craftSlides.forEach((s, i) => s.classList.toggle("active", i === idx));
+        craftBadge.textContent = craftLabels[idx] || craftLabels[0];
+      });
+    }, { rootMargin: "-35% 0px -45% 0px" });
+    craftCards.forEach(c => craftObs.observe(c));
+
+    /* Initialize */
+    buildSprites();
+    resizeBokeh();
+    renderArchive(false);
+    drawRainAlley(beforeCtx, 0, true);
+    drawRainAlley(afterCtx, 0, false);
+    applyLabRatio(PORTFOLIO_CONFIG.colorLab.ratio);
+    applyColorMode("compare");
+    moveIndicator(filterTabsEl, filterIndicator, filterTabsEl.querySelector(".active"));
+    moveIndicator(colorSegControl, segIndicator, colorSegControl.querySelector(".active"));
+    cacheMetrics();
+
+    if (window.ResizeObserver) {
+      new ResizeObserver(() => {
+        renderArchive(false);
+        moveIndicator(filterTabsEl, filterIndicator, filterTabsEl.querySelector(".active"));
+        moveIndicator(colorSegControl, segIndicator, colorSegControl.querySelector(".active"));
+        cacheMetrics();
+      }).observe(justifiedGrid);
+    }
+
+    let rTimer;
+    window.addEventListener("resize", () => {
+      clearTimeout(rTimer);
+      rTimer = setTimeout(() => {
+        resizeBokeh();
+        renderArchive(false);
+        moveIndicator(filterTabsEl, filterIndicator, filterTabsEl.querySelector(".active"));
+        moveIndicator(colorSegControl, segIndicator, colorSegControl.querySelector(".active"));
+        cacheMetrics();
+      }, 120);
+    });
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
